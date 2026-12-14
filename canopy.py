@@ -196,6 +196,14 @@ def report(data, pairs=()):
     budget = [MAX_REPORT_VISITS]
     for absent in scenarios:
         (score, assignment), candidates = solve(data, absent, budget=budget)
+        if not absent:
+            for slot, eligible in zip(slots, candidates):
+                if len(eligible) <= 1:
+                    reason = f'only {eligible[0]} is eligible' if eligible else 'no eligible person'
+                    output.line('! Vulnerable role: ', slot['shift'], ' / ', slot['role'], ' - ', reason, '.')
+                    for other in slots:
+                        if other['shift'] == slot['shift'] and other['requires'] == slot['role']:
+                            output.line('  ', other['role'], ' also needs this role covered.')
         baseline_scores.append(score)
         output.add('Absent: ')
         if absent:
@@ -230,9 +238,15 @@ def report(data, pairs=()):
         output.add(person)
         output.add(' -> ')
         output.add(role)
-        output.add(f': +{gain} covered slots across scenarios; scores ')
-        output.separated(map(str, scores))
-        output.line('')
+        output.line(f': +{gain} covered slots across scenarios')
+        for absent, score in zip(scenarios, scores):
+            output.add('    ')
+            if absent:
+                output.add('Without ')
+                output.separated(absent)
+            else:
+                output.add('Baseline')
+            output.line(f': {score}/{len(slots)} slots covered')
     if not options:
         output.line('  No user-proposed options.')
     return output.finish()

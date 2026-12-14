@@ -17,7 +17,15 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(canopy.solve(self.data, ('Ada', 'Bo'), ('Cy', 'Supervisor'))[0][0], 1)
     def test_report_and_pair(self):
         text = canopy.report(self.data, [('Ada', 'Bo')])
+        lead = text.split('Absent: nobody')[0]
+        self.assertIn('Vulnerable role: Morning / Supervisor - only Ada is eligible', lead)
+        self.assertIn('Food also needs this role covered', lead)
+        self.assertNotIn('Vulnerable role: Morning / Food', lead)
         self.assertIn('Absent: Ada, Bo', text)
+        training = text.split('Cy -> Supervisor')[1]
+        self.assertIn('Baseline: 2/2', training)
+        self.assertIn('Without Ada: 2/2', training)
+        self.assertIn('Without Ada, Bo: 1/2', training)
         self.assertIn('Cy -> Supervisor', text)
     def test_invalid_pair(self):
         with self.assertRaises(ValueError): canopy.report(self.data, [('Ada', 'Ada')])
