@@ -32,6 +32,7 @@ class CoverageTests(unittest.TestCase):
         text = canopy.report(self.data, pairs, summarize=True)
         self.assertEqual(text, (
             'Top training: Cy -> Supervisor, +3 covered slots across scenarios\n'
+            'The gain counts extra slots across scenarios. Team size stays the same.\n'
             'Most often uncovered (2/5 scenarios): Morning / Supervisor | Morning / Food\n'
             'Worst coverage (0/2 slots covered): without Ada | without Ada, Bo\n'
         ) + canopy.report(self.data, pairs))
