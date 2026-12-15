@@ -31,9 +31,17 @@ class CoverageTests(unittest.TestCase):
         pairs = [('Ada', 'Bo')]
         text = canopy.report(self.data, pairs, summarize=True)
         self.assertEqual(text, (
+            'Top training: Cy -> Supervisor, +3 covered slots across scenarios\n'
             'Most often uncovered (2/5 scenarios): Morning / Supervisor | Morning / Food\n'
             'Worst coverage (0/2 slots covered): without Ada | without Ada, Bo\n'
         ) + canopy.report(self.data, pairs))
+
+    def test_summary_ranks_training_by_total_gain(self):
+        slots, available, _, _ = self.data
+        training = [{'person': 'Bo', 'role': 'Food'}, {'person': 'Cy', 'role': 'Supervisor'}]
+        text = canopy.report((slots, available, [], training), summarize=True)
+        self.assertTrue(text.startswith('Top training: Cy -> Supervisor, +3 covered slots'))
+        self.assertEqual(text.count('Top training:'), 1)
 
     def test_summary_uses_assignments_even_when_every_role_has_candidates(self):
         slots = [{'shift': 'S', 'role': role, 'requires': '-'} for role in ('A', 'B')]

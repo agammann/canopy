@@ -265,6 +265,11 @@ def report(data, pairs=(), *, summarize=False):
         output.add(' -> ')
         output.add(role)
         output.line(f': +{gain} covered slots across scenarios')
+        if summarize:
+            # Options are ranked by total gain, then alphabetically.
+            output.add(f'Top training: {person} -> {role}, +{gain} covered slots across scenarios\n',
+                       prepend=True)
+            summarize = False
         for absent, score in zip(scenarios, scores):
             output.add('    ')
             if absent:
