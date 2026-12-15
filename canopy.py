@@ -27,7 +27,7 @@ class ReportBuilder:
         self.remaining = MAX_REPORT_JSON_BYTES - 14
         self.parts = []
 
-    def add(self, text):
+    def add(self, text, *, prepend=False):
         for char in text:
             code = ord(char)
             if 0xD800 <= code <= 0xDFFF:
@@ -43,7 +43,10 @@ class ReportBuilder:
             self.remaining -= cost
             if self.remaining < 0:
                 raise ValueError('report exceeds the output size limit; reduce the input')
-        self.parts.append(text)
+        if prepend:
+            self.parts.insert(0, text)
+        else:
+            self.parts.append(text)
 
     def line(self, *parts):
         for part in parts:
@@ -169,7 +172,23 @@ def solve(data, absent=(), extra=None, budget=None):
     return best, candidates
 
 
-def report(data, pairs=()):
+def coverage_summary(slots, gaps, scenarios, scores):
+    def leaders(names):
+        shown = ' | '.join(names[:2])
+        return shown if len(names) <= 2 else f'{shown} (+{len(names) - 2} more tied)'
+
+    most = max(gaps)
+    if not most:
+        return 'All slots covered in every scenario before training.\n'
+    roles = [f"{s['shift']} / {s['role']}" for s, count in zip(slots, gaps) if count == most]
+    lowest = min(scores)
+    worst = ['without ' + ', '.join(absent) if absent else 'baseline'
+             for absent, score in zip(scenarios, scores) if score == lowest]
+    return (f'Most often uncovered ({most}/{len(scenarios)} scenarios): {leaders(roles)}\n'
+            f'Worst coverage ({lowest}/{len(slots)} slots covered): {leaders(worst)}\n')
+
+
+def report(data, pairs=(), *, summarize=False):
     slots, avail, skills, training = data
     # report() is also callable directly, bypassing the CSV parser.
     for rows in (slots, avail, skills, training):
@@ -192,6 +211,7 @@ def report(data, pairs=()):
     output.line('Planning only: assignments below are hypothetical, not invitations or permission.')
     output.line('Assumptions: each person covers at most one role per shift; availability and qualifications are complete; required supervisor roles must be covered in the same shift.')
     output.line('')
+    gaps = [0] * len(slots)
     baseline_scores = []
     budget = [MAX_REPORT_VISITS]
     for absent in scenarios:
@@ -204,6 +224,10 @@ def report(data, pairs=()):
                     for other in slots:
                         if other['shift'] == slot['shift'] and other['requires'] == slot['role']:
                             output.line('  ', other['role'], ' also needs this role covered.')
+        if summarize:
+            for i, person in enumerate(assignment):
+                if person is None:
+                    gaps[i] += 1
         baseline_scores.append(score)
         output.add('Absent: ')
         if absent:
@@ -225,6 +249,8 @@ def report(data, pairs=()):
                 output.add('none')
             output.line('; supervisor: ', s['requires'], ')')
     output.line('')
+    if summarize:
+        output.add(coverage_summary(slots, gaps, scenarios, baseline_scores), prepend=True)
     output.line('TRAINING OPTIONS - one at a time; improvement summed across listed scenarios')
     options = []
     for row in training:
@@ -259,7 +285,7 @@ def main():
     args = parser.parse_args()
     try:
         pairs = [tuple(p.split(',')) for p in args.pair]
-        print(report(load(args.folder), pairs), end='')
+        print(report(load(args.folder), pairs, summarize=True), end='')
     except (OSError, ValueError) as exc:
         parser.exit(2, f'Canopy: {exc}\n')
 

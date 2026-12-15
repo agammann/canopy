@@ -27,6 +27,32 @@ class CoverageTests(unittest.TestCase):
         self.assertIn('Without Ada: 2/2', training)
         self.assertIn('Without Ada, Bo: 1/2', training)
         self.assertIn('Cy -> Supervisor', text)
+    def test_summary_ties_and_unchanged_report_body(self):
+        pairs = [('Ada', 'Bo')]
+        text = canopy.report(self.data, pairs, summarize=True)
+        self.assertEqual(text, (
+            'Most often uncovered (2/5 scenarios): Morning / Supervisor | Morning / Food\n'
+            'Worst coverage (0/2 slots covered): without Ada | without Ada, Bo\n'
+        ) + canopy.report(self.data, pairs))
+
+    def test_summary_uses_assignments_even_when_every_role_has_candidates(self):
+        slots = [{'shift': 'S', 'role': role, 'requires': '-'} for role in ('A', 'B')]
+        available = [{'shift': 'S', 'person': p} for p in ('Lee', 'Sam')]
+        skills = [{'person': p, 'role': role} for p in ('Lee', 'Sam') for role in ('A', 'B')]
+        data = (slots, available, skills, [])
+        text = canopy.report(data, [('Sam', 'Lee')], summarize=True)
+        self.assertTrue(text.startswith(
+            'Most often uncovered (3/4 scenarios): S / B\n'
+            'Worst coverage (0/2 slots covered): without Sam, Lee\n'))
+        covered = canopy.report((slots[:1], available, skills, []), summarize=True)
+        self.assertTrue(covered.startswith('All slots covered in every scenario before training.\n'))
+        self.assertNotIn('Worst coverage', covered)
+
+    def test_summary_includes_baseline_and_bounds_long_ties(self):
+        slots, available, _, _ = self.data
+        text = canopy.report((slots, available, [], []), summarize=True)
+        self.assertIn('Worst coverage (0/2 slots covered): baseline | without Ada (+2 more tied)', text)
+
     def test_invalid_pair(self):
         with self.assertRaises(ValueError): canopy.report(self.data, [('Ada', 'Ada')])
     def test_duplicate_pair_cannot_count_twice_in_training_scores(self):
