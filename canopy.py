@@ -184,7 +184,8 @@ def coverage_summary(slots, gaps, scenarios, scores):
     lowest = min(scores)
     worst = ['without ' + ', '.join(absent) if absent else 'baseline'
              for absent, score in zip(scenarios, scores) if score == lowest]
-    return (f'Most often uncovered ({most}/{len(scenarios)} scenarios): {leaders(roles)}\n'
+    return (f'Most often uncovered in the displayed assignments ({most}/{len(scenarios)} scenarios): {leaders(roles)}\n'
+            'Other equally good assignments may leave different roles uncovered.\n'
             f'Worst coverage ({lowest}/{len(slots)} slots covered): {leaders(worst)}\n')
 
 
@@ -195,6 +196,9 @@ def report(data, pairs=(), *, summarize=False):
         for row in rows:
             for value in row.values():
                 validate_identifier(value)
+    # The search keeps the first optimum. Use a stable order for every scenario.
+    slots = sorted(slots, key=lambda s: (s['shift'], s['role']))
+    data = slots, avail, skills, training
     people = sorted({r['person'] for r in avail})
     if len(people) > MAX_PEOPLE:
         raise ValueError(f'analysis allows at most {MAX_PEOPLE} people')

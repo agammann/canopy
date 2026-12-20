@@ -9,7 +9,7 @@ python canopy.py examples --pair Ada,Bo > report.txt
 python -m unittest discover -s tests -v
 ```
 
-The CLI starts with the shift and role left uncovered most often and the scenario with the fewest covered slots. Both use the displayed assignments before training, including the baseline. Ties show up to two entries in report order and count any others. In the example, Supervisor and Food are both uncovered when Ada is away alone or with Bo.
+The CLI starts with the shift and role left uncovered most often and the scenario with the fewest covered slots. Counts use the displayed assignments before training, including the baseline. Canopy searches slots in shift and role order and tries eligible people alphabetically. It keeps the first assignment with maximum coverage. Another assignment can cover just as many slots while leaving a different role open. Ties show up to two entries in report order and count any others. In the example, Supervisor and Food are both uncovered when Ada is away alone or with Bo.
 
 Look for **! Vulnerable role** where a slot has at most one eligible person. Each training option lists the resulting coverage for the baseline and each absence. The fictional example covers both roles with nobody absent. When Ada is absent, both roles are uncovered. In that scenario, qualifying Cy as a supervisor makes both roles coverable. Open or print the plain-text report from an editor. Use `--pair` once per distinct pair for additional two-person scenarios. The order of the two people does not change the scenario.
 

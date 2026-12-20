@@ -33,7 +33,8 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(text, (
             'Top training: Cy -> Supervisor, +3 covered slots across scenarios\n'
             'The gain counts extra slots across scenarios. Team size stays the same.\n'
-            'Most often uncovered (2/5 scenarios): Morning / Supervisor | Morning / Food\n'
+            'Most often uncovered in the displayed assignments (2/5 scenarios): Morning / Food | Morning / Supervisor\n'
+            'Other equally good assignments may leave different roles uncovered.\n'
             'Worst coverage (0/2 slots covered): without Ada | without Ada, Bo\n'
         ) + canopy.report(self.data, pairs))
 
@@ -51,11 +52,23 @@ class CoverageTests(unittest.TestCase):
         data = (slots, available, skills, [])
         text = canopy.report(data, [('Sam', 'Lee')], summarize=True)
         self.assertTrue(text.startswith(
-            'Most often uncovered (3/4 scenarios): S / B\n'
+            'Most often uncovered in the displayed assignments (3/4 scenarios): S / B\n'
+            'Other equally good assignments may leave different roles uncovered.\n'
             'Worst coverage (0/2 slots covered): without Sam, Lee\n'))
         covered = canopy.report((slots[:1], available, skills, []), summarize=True)
         self.assertTrue(covered.startswith('All slots covered in every scenario before training.\n'))
         self.assertNotIn('Worst coverage', covered)
+
+    def test_shared_candidate_gap_is_stable_across_roster_orders(self):
+        files = {'availability': 'shift,person\nS,Lee\n',
+                 'qualifications': 'person,role\nLee,Door\nLee,Food\n',
+                 'training': 'person,role\n'}
+        for rows in ('S,Door,-\nS,Food,-\n', 'S,Food,-\nS,Door,-\n'):
+            files['roster'] = 'shift,role,requires\n' + rows
+            text = canopy.report(canopy.load_texts(files), summarize=True)
+            self.assertTrue(text.startswith(
+                'Most often uncovered in the displayed assignments (2/2 scenarios): S / Food\n'))
+            self.assertIn('S / Door: Lee', text)
 
     def test_summary_includes_baseline_and_bounds_long_ties(self):
         slots, available, _, _ = self.data
