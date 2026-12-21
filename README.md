@@ -2,6 +2,8 @@
 
 Canopy compares how absences and proposed training affect coverage for a small volunteer team. It models a baseline, each single-person absence and optional pairs. The reports show hypothetical ways to cover roles. A coordinator checks the assumptions, verifies qualifications and makes any staffing decision independently.
 
+**What happens if Ada calls out?** She’s the only supervisor on the [fictional morning shift](examples/roster.csv). Without her, neither role can be filled. [Training Cy as a supervisor](examples/training.csv) brings coverage back to **2 of 2 roles**.
+
 Canopy requires Python 3.10 or newer and uses only the standard library. Run these commands from this directory.
 
 ```sh
@@ -11,7 +13,7 @@ python -m unittest discover -s tests -v
 
 The CLI starts with the shift and role left uncovered most often and the scenario with the fewest covered slots. Counts use the displayed assignments before training, including the baseline. Canopy searches slots in shift and role order and tries eligible people alphabetically. It keeps the first assignment with maximum coverage. Another assignment can cover just as many slots while leaving a different role open. Ties show up to two entries in report order and count any others. In the example, Supervisor and Food are both uncovered when Ada is away alone or with Bo.
 
-Look for **! Vulnerable role** where a slot has at most one eligible person. Each training option lists the resulting coverage for the baseline and each absence. The fictional example covers both roles with nobody absent. When Ada is absent, both roles are uncovered. In that scenario, qualifying Cy as a supervisor makes both roles coverable. Open or print the plain-text report from an editor. Use `--pair` once per distinct pair for additional two-person scenarios. The order of the two people does not change the scenario.
+Look for **! Vulnerable role** where a slot has at most one eligible person. Each training option lists the resulting coverage for the baseline and each absence. Open or print the plain-text report from an editor. Use `--pair` once per distinct pair for additional two-person scenarios. The order of the two people does not change the scenario.
 
 ## CSV format
 
