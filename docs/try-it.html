@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Canopy · Morning shift</title>
+<style>
+* { box-sizing: border-box }
+body, h1, h2, h3, p { margin: 0 }
+body { font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
+a { color: inherit; text-underline-offset: .2em }
+button, input { color: inherit; font: inherit }
+button, label { cursor: pointer }
+:focus-visible { outline: 3px solid #2367dc; outline-offset: 3px }
+
+:root { background: #f5f6ef; color: #143b30; --line: #d8e2d9 }
+main, nav { width: min(1080px, 91%); margin: auto }
+header { background: #123b30; color: white }
+nav, .row, .title, .role, .training, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+nav { height: 68px }
+nav b { display: flex; align-items: center; gap: 10px; font-size: 23px; letter-spacing: -.8px }
+nav a, button, footer a { font-weight: 650; font-size: 15px }
+nav a:focus-visible { outline-color: #ffd46b }
+.title { margin: 50px 0 28px }
+h1, h2, .total { font-family: Georgia, serif; letter-spacing: -.035em; line-height: 1.1 }
+h1 { font-size: clamp(34px, 5vw, 54px); font-weight: 500 }
+.title p { margin-top: 10px; color: #496458 }
+h2 { font-size: 26px; margin-bottom: 12px }
+button { background: transparent; border: 1px solid #8fa69a; border-radius: 24px; padding: 10px 20px }
+button:hover { background: #e4ede3 }
+.grid { display: grid; grid-template-columns: 46fr 54fr; gap: 24px }
+section { background: white; border-radius: 18px; box-shadow: 0 4px 14px #173d2910, 0 0 0 1px #1b452317 }
+.roster, .assign { padding: 32px }
+.row { padding: 16px 0; border-top: 1px solid var(--line) }
+.row:first-of-type { border: 0 }
+.row svg { width: 52px; border-radius: 100% }
+.who { flex: 1; font-weight: 700; font-size: 18px }
+small { display: block; font-size: 15px; font-weight: 450; color: #4e685c }
+.choice { display: flex; padding: 4px; background: #f0f3ef; border-radius: 10px }
+.choice label { position: relative; text-align: center; border-radius: 7px; padding: 8px 0; width: 62px; font-size: 15px; font-weight: 650; color: #466256 }
+.choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; margin: 0 }
+.choice label:has(:checked) { background: #216148; color: white }
+.choice label:last-child:has(:checked) { background: #9c4125 }
+.choice label:has(:focus-visible) { outline: 3px solid #2367dc; outline-offset: 2px }
+.choice label:hover { text-decoration: underline }
+.training { padding: 18px; background: #e4f0de; border-radius: 12px; margin-top: 14px }
+.training:hover { background: #d6eacb }
+#train { appearance: none; width: 52px; height: 30px; padding: 4px; margin: 0; flex-shrink: 0; background: #5a7069; border-radius: 20px; cursor: pointer }
+#train::before { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: white }
+#train:checked { background: #12613e }
+#train:checked::before { margin-left: auto }
+.scene { position: relative; isolation: isolate; background: #143e32; color: white; border-radius: 18px 18px 0 0; overflow: hidden; padding: 26px 32px }
+.scene svg { position: absolute; height: 100%; right: 0; bottom: 0; z-index: -1; max-width: 62% }
+.total { font-size: 62px }
+.total span { color: #bed3bf; font-size: .6em }
+.scene p { font-weight: 600; margin-top: 4px }
+.assign { padding-top: 22px }
+.role { justify-content: flex-start; position: relative; padding: 10px 0 }
+.role + .role { margin-top: 16px }
+.role + .role::before { content: ""; width: 1px; height: 40px; border-left: 2px dashed #91a69a; position: absolute; bottom: calc(50% + 18px); left: 17px }
+.role i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font: bold 20px system-ui; color: #984023; background: #fce9d9 }
+.role strong { color: #963719; font-size: 17px }
+.filled i { background: #dcf1d9; color: #135738 }
+.filled strong { color: #18553c }
+#why { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 16px }
+footer { margin: 26px 0; color: #496257; align-items: baseline; flex-wrap: wrap }
+footer p { max-width: 72ch }
+@media (max-width: 950px) {
+  .roster, .assign { padding: 22px }
+  .grid { gap: 16px }
+  .row svg { width: 42px }
+}
+@media (max-width: 795px) {
+  main, nav { width: min(92%, 530px) }
+  nav { height: 54px }
+  .title { margin: 20px 0 16px; flex-wrap: wrap; gap: 6px }
+  .title p { order: 2; width: 100%; margin: 0 }
+  .title div { display: contents }
+  button { padding: 8px 14px }
+  .grid { grid-template-columns: 1fr }
+  .roster, .assign { padding: 16px }
+  h2 { font-size: 22px; margin: 0 0 4px }
+  .row { padding: 7px 0 }
+  .who { font-size: 16px }
+  small { font-size: 14px }
+  .choice label { width: 51px }
+  .training { margin-top: 6px; padding: 12px }
+  .scene { padding: 12px 18px }
+  .total { font-size: 44px }
+  .scene p { margin: 0 }
+  .assign { padding-top: 8px }
+  .role { gap: 8px; padding: 7px 0 }
+  .role + .role { margin-top: 6px }
+  .role + .role::before { height: 27px }
+  #why { margin-top: 6px; padding-top: 10px }
+  footer { margin: 16px 0 30px }
+}
+@media (max-width: 360px) {
+  h1 { font-size: 29px }
+  .row { gap: 6px }
+  .row svg { width: 32px }
+  .role strong { font-size: 15px }
+}
+</style>
+</head>
+<body>
+<header><nav>
+  <b><svg width="31" height="32" viewBox="0 0 32 32" aria-hidden="true">
+    <path fill="#b8df91" d="M15 25C5 25 2 19 2 10c10 0 13 5 13 15M17 19C17 7 22 3 31 3c0 11-5 16-14 16"/>
+    <path fill="#eed577" d="M15 14Q6 6 14 0q7 6 1 14"/>
+    <path stroke="#b8df91" stroke-width="2" d="M16 31V17"/>
+  </svg>Canopy</b>
+  <a href="https://github.com/agammann/canopy">GitHub</a>
+</nav></header>
+<main>
+  <div class="title">
+    <div><h1>Morning shift</h1><p>Try absences on a fictional team.</p></div>
+    <button id="reset">Reset</button>
+  </div>
+  <div class="grid">
+    <section class="roster" aria-label="Shift controls">
+      <h2>Availability</h2>
+      <div class="row">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <rect width="48" height="48" fill="#ffdfae"/>
+          <path fill="#472e30" d="M8 36Q7 6 24 7T40 36Z"/><circle fill="#472e30" cx="27" cy="8" r="7"/>
+          <path fill="#af5234" d="M4 50q4-17 20-17t20 17"/>
+          <path fill="#b76944" d="M28 29v7q-4 6-8 0v-7M13 20a11 12 0 1 1 22 0v2a11 12 0 0 1-22 0Z"/>
+          <path fill="#472e30" d="M11 22Q9 7 24 7t13 14Q27 19 23 12q-3 8-12 10"/>
+          <path d="M19 21v1m10-1v1m-8 5q3 3 6 0" stroke="#472d22" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="who">Ada<small>Supervisor</small></div>
+        <div class="choice" role="group" aria-label="Ada availability">
+          <label><input type="radio" name="Ada" value="in" aria-label="Ada in">In</label>
+          <label><input type="radio" name="Ada" value="out" aria-label="Ada out" checked>Out</label>
+        </div>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <rect width="48" height="48" fill="#c4e4dc"/>
+          
+          <path fill="#2e6858" d="M4 50q4-17 20-17t20 17"/>
+          <path fill="#eaa374" d="M28 29v7q-4 6-8 0v-7M13 20a11 12 0 1 1 22 0v2a11 12 0 0 1-22 0Z"/>
+          <path fill="#25342d" d="M11 22Q7 8 19 7L37 5Q40 17 32 16L16 15Z"/>
+          <path d="M19 21v1m10-1v1m-8 5q3 3 6 0" stroke="#472d22" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="who">Bo<small>Food</small></div>
+        <div class="choice" role="group" aria-label="Bo availability">
+          <label><input type="radio" name="Bo" value="in" aria-label="Bo in" checked>In</label>
+          <label><input type="radio" name="Bo" value="out" aria-label="Bo out">Out</label>
+        </div>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <rect width="48" height="48" fill="#d9d8ed"/>
+          <rect x="10" y="5" width="28" height="28" rx="12" fill="#753b22"/>
+          <path fill="#54639b" d="M4 50q4-17 20-17t20 17"/>
+          <path fill="#f2b888" d="M28 29v7q-4 6-8 0v-7M13 20a11 12 0 1 1 22 0v2a11 12 0 0 1-22 0Z"/>
+          <path fill="#753b22" d="M11 20Q7 10 14 8Q16 2 23 5Q31 1 34 7Q42 11 35 20L31 14Q19 19 16 15Z"/>
+          <path d="M19 21v1m10-1v1m-8 5q3 3 6 0" stroke="#472d22" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="who">Cy<small id="skills">Food</small></div>
+        <div class="choice" role="group" aria-label="Cy availability">
+          <label><input type="radio" name="Cy" value="in" aria-label="Cy in" checked>In</label>
+          <label><input type="radio" name="Cy" value="out" aria-label="Cy out">Out</label>
+        </div>
+      </div>
+      <label class="training">
+        <span><b>Train Cy as supervisor</b><small id="effect"></small></span>
+        <input id="train" type="checkbox" role="switch" aria-label="Train Cy as supervisor">
+      </label>
+    </section>
+    <section aria-live="polite" aria-atomic="true" aria-label="Coverage">
+      <div class="scene">
+        <svg viewBox="0 0 320 145" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+          <defs><path id="pine" d="M0 0l-9 25 5-2-11 21 8-4-13 24 18-5v12h4V59l18 5L7 40l8 4L4 23l5 2Z"/></defs>
+          <circle cx="199" cy="82" r="39" fill="#ffda82"/>
+          <path fill="#90b994" d="M18 145L149 78Q228 130 320 52V145Z"/>
+          <path fill="#4d876b" d="M35 145Q134 135 220 92Q292 62 320 70V145Z"/>
+          <g fill="#356d56"><use href="#pine" transform="translate(243 43)"/><use href="#pine" transform="translate(106 81) scale(.7)"/><use href="#pine" transform="translate(141 68) scale(.74)"/><path d="M0 145Q147 89 320 119V145Z"/></g>
+          <g fill="#0c3329"><use href="#pine" transform="translate(290 9) scale(1.8)"/><use href="#pine" transform="translate(249 73)"/><use href="#pine" transform="translate(186 89) scale(.8)"/><path d="M110 145Q214 117 320 107V145Z"/></g>
+          <path d="M114 41q6-1 10 5 2-7 9-8m4-12q6 0 8 4 2-6 7-6" fill="none" stroke="#d8ebcb" stroke-width="2"/>
+        </svg>
+        <div class="total"><b id="count"></b><span> / 2</span></div><p>Roles covered</p>
+      </div>
+      <div class="assign">
+        <div class="role"><i aria-hidden="true"></i><div class="who">Supervisor<small id="superNote"></small></div><strong id="supervisor"></strong></div>
+        <div class="role"><i aria-hidden="true"></i><div class="who">Food<small>Requires supervisor</small></div><strong id="food"></strong></div>
+        <p id="why"></p>
+      </div>
+    </section>
+  </div>
+  <footer><p>One possible plan, calculated locally. Each volunteer can fill one role. A coordinator must verify qualifications and supervision.</p>
+    <a href="https://github.com/agammann/canopy/tree/3e05e97a3696d97bf3f8e47703be3979f06f7170/examples">Example CSVs</a>
+  </footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const people = ['Ada', 'Bo', 'Cy'];
+
+// Specialize canopy.py solve() to the two morning slots in roster order.
+// Keep the first maximum, trying qualified people alphabetically before vacancies.
+function solve(present, trained) {
+  const supervisors = present.filter(p => p === 'Ada' || (p === 'Cy' && trained));
+  const cooks = present.filter(p => p === 'Bo' || p === 'Cy');
+  let best = {count: -1};
+  for (const supervisor of [...supervisors, null]) {
+    for (const food of [...cooks, null]) {
+      if (food && (!supervisor || supervisor === food)) continue;
+      const count = Number(!!supervisor) + Number(!!food);
+      if (count > best.count) best = {supervisor, food, count};
+    }
+  }
+  return {...best, supervisors, cooks};
+}
+
+function render() {
+  const present = people.filter(name => document.querySelector('input[name=' + name + ']:checked').value === 'in');
+  const trained = byId('train').checked;
+  const before = solve(present, false);
+  const after = solve(present, true);
+  const plan = trained ? after : before;
+  byId('count').textContent = plan.count;
+  byId('skills').textContent = trained ? 'Food, Supervisor' : 'Food';
+  byId('effect').textContent = 'Untrained ' + before.count + '/2 · Trained ' + after.count + '/2';
+  byId('superNote').textContent = plan.supervisors.length ? 'Eligible · ' + plan.supervisors.join(', ') : 'No one eligible';
+  for (const role of ['supervisor', 'food']) {
+    const slot = byId(role);
+    slot.textContent = plan[role] || 'Open';
+    slot.parentNode.classList.toggle('filled', !!plan[role]);
+    slot.parentNode.querySelector('i').textContent = plan[role] ? '✓' : '–';
+  }
+  let why;
+  if (!present.length) why = 'Everyone is out. Bring someone back to cover Supervisor first.';
+  else if (!plan.supervisor) why = plan.cooks.join(' and ') + ' can handle Food, but the shift needs a supervisor first.';
+  else if (!plan.food) why = plan.cooks.length ? 'Cy is supervising and cannot also cover Food.' : 'No one available is qualified for Food.';
+  else why = plan.supervisor + ' supervises so ' + plan.food + ' can cover Food.' +
+    (plan.cooks.length > 1 && plan.supervisor === 'Ada' ? ' Cy is also eligible for Food.' : '');
+  byId('why').textContent = why;
+}
+
+document.querySelector('.roster').addEventListener('change', render);
+byId('reset').onclick = () => {
+  for (const input of document.querySelectorAll('input')) input.checked = input.defaultChecked;
+  render();
+};
+render();
+</script>
+<!--
+MIT License
+
+Copyright (c) 2026 Canopy contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
+</body>
+</html>

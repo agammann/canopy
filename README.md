@@ -46,3 +46,6 @@ Run `python ui.py` to open the local interface. If the browser does not open, us
 4. Use **Download report** for plain text or **Print report** in the browser.
 
 The server binds to a random loopback port and processes inputs in memory. Manage downloaded and printed copies separately. Local uploads must finish within two seconds. Retry if the interface is busy. An overloaded connection may close. Keep the interface on loopback and use small, trusted local datasets.
+
+
+**[Try covering Ada’s shift](https://project-demos.alx21.chatgpt.site/canopy/)** · [Demo source](https://github.com/agammann/canopy/blob/main/docs/try-it.html)
