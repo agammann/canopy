@@ -75,6 +75,23 @@ class CoverageTests(unittest.TestCase):
         text = canopy.report((slots, available, [], []), summarize=True)
         self.assertIn('Worst coverage (0/2 slots covered): baseline | without Ada (+2 more tied)', text)
 
+    def test_direct_calls_reject_blank_supervisor_identifiers(self):
+        slots = [{'shift': 'S', 'role': 'Food', 'requires': 'Supervisor'},
+                 {'shift': 'S', 'role': 'Supervisor', 'requires': '-'}]
+        for blank in ('', ' \t'):
+            available = [{'shift': 'S', 'person': p} for p in ('Bo', blank)]
+            skills = [{'person': 'Bo', 'role': 'Food'},
+                      {'person': blank, 'role': 'Supervisor'}]
+            for operation in (canopy.solve, canopy.report):
+                with self.subTest(blank=blank, operation=operation.__name__):
+                    with self.assertRaisesRegex(ValueError, 'empty'):
+                        operation((slots, available, skills, []))
+
+    def test_direct_validation_preserves_iterator_rows(self):
+        slots, available, skills, training = self.data
+        data = (slots, iter(available), iter(skills), training)
+        self.assertEqual(canopy.solve(data), canopy.solve(self.data))
+
     def test_invalid_pair(self):
         with self.assertRaises(ValueError): canopy.report(self.data, [('Ada', 'Ada')])
     def test_duplicate_pair_cannot_count_twice_in_training_scores(self):

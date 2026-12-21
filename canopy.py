@@ -15,6 +15,8 @@ MAX_REPORT_JSON_BYTES = 1_000_000
 
 
 def validate_identifier(value):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError('identifier must be a non-empty string')
     if len(value) > MAX_IDENTIFIER_CHARS:
         raise ValueError(
             f'identifier exceeds the {MAX_IDENTIFIER_CHARS}-character limit'
@@ -144,7 +146,25 @@ def load_texts(texts):
     return slots, avail, skills, training
 
 
+def _validated_data(data):
+    # A direct caller can supply iterators. Keep the rows for the solver.
+    tables = tuple(list(rows) for rows in data)
+    for rows in tables:
+        for row in rows:
+            for value in row.values():
+                validate_identifier(value)
+    return tables
+
+
 def solve(data, absent=(), extra=None, budget=None):
+    data = _validated_data(data)
+    if extra is not None:
+        for value in extra:
+            validate_identifier(value)
+    return _solve(data, absent, extra, budget)
+
+
+def _solve(data, absent, extra=None, budget=None):
     slots, avail, skills, _ = data
     availability = {(r['shift'], r['person']) for r in avail}
     qualifications = {(r['person'], r['role']) for r in skills}
@@ -225,12 +245,8 @@ def coverage_summary(slots, gaps, scenarios, scores):
 
 
 def report(data, pairs=(), *, summarize=False):
-    slots, avail, skills, training = data
-    # report() is also callable directly, bypassing the CSV parser.
-    for rows in (slots, avail, skills, training):
-        for row in rows:
-            for value in row.values():
-                validate_identifier(value)
+    # Validate once for all scenarios, including direct calls without CSV parsing.
+    slots, avail, skills, training = _validated_data(data)
     # The search keeps the first optimum. Use a stable order for every scenario.
     slots = sorted(slots, key=lambda s: (s['shift'], s['role']))
     data = slots, avail, skills, training
@@ -260,7 +276,7 @@ def report(data, pairs=(), *, summarize=False):
     baseline_scores = []
     budget = [MAX_REPORT_VISITS]
     for absent in scenarios:
-        (score, assignment), candidates = solve(data, absent, budget=budget)
+        (score, assignment), candidates = _solve(data, absent, budget=budget)
         if not absent:
             for slot, eligible in zip(slots, candidates):
                 if len(eligible) <= 1:
@@ -324,7 +340,7 @@ def report(data, pairs=(), *, summarize=False):
         if any((s['person'], s['role']) == extra for s in skills):
             raise ValueError('training option already qualified')
         scores = [
-            solve(data, absent, extra, budget=budget)[0][0] for absent in scenarios
+            _solve(data, absent, extra, budget=budget)[0][0] for absent in scenarios
         ]
         options.append(
             (sum(a - b for a, b in zip(scores, baseline_scores)), extra, scores)
