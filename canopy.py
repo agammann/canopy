@@ -72,7 +72,7 @@ class ReportBuilder:
 
 
 def read_text(text, name, fields):
-    reader = csv.DictReader(io.StringIO(text.lstrip("\ufeff"), newline=""))
+    reader = csv.DictReader(io.StringIO(text.lstrip("\ufeff"), newline=""), strict=True)
     rows = []
     try:
         if reader.fieldnames != fields:
@@ -90,7 +90,9 @@ def read_text(text, name, fields):
                 validate_identifier(value)
             rows.append(row)
     except csv.Error as exc:
-        raise ValueError(f'{name}: invalid or oversized CSV field') from exc
+        raise ValueError(
+            f'{name}: invalid or oversized CSV field. Check quoting and field length.'
+        ) from exc
     if len({tuple(r.values()) for r in rows}) != len(rows):
         raise ValueError(f'{name}: duplicate row')
     return rows
@@ -99,9 +101,14 @@ def read_text(text, name, fields):
 def load(folder):
     folder = Path(folder)
     names = ('roster', 'availability', 'qualifications', 'training')
-    return load_texts(
-        {n: (folder / (n + '.csv')).read_text(encoding='utf-8-sig') for n in names}
-    )
+    texts = {}
+    for name in names:
+        path = folder / (name + '.csv')
+        try:
+            texts[name] = path.read_text(encoding='utf-8-sig')
+        except UnicodeDecodeError as exc:
+            raise ValueError(f'{path.name} is not valid UTF-8. Save it as UTF-8.') from exc
+    return load_texts(texts)
 
 
 def load_texts(texts):
@@ -372,6 +379,16 @@ def report(data, pairs=(), *, summarize=False):
     return output.finish()
 
 
+def parse_pair(value):
+    try:
+        (pair,) = csv.reader(io.StringIO(value, newline=''), strict=True)
+    except (csv.Error, ValueError) as exc:
+        raise argparse.ArgumentTypeError('expected one valid CSV record') from exc
+    if len(pair) != 2:
+        raise argparse.ArgumentTypeError('expected two person IDs. Quote IDs containing commas.')
+    return pair
+
+
 def main():
     parser = argparse.ArgumentParser(
         description='Compare small volunteer coverage scenarios offline.'
@@ -380,14 +397,14 @@ def main():
     parser.add_argument(
         '--pair',
         action='append',
+        type=parse_pair,
         default=[],
         metavar='PERSON,PERSON',
-        help='add a two-person absence scenario',
+        help='add two absent person IDs as one CSV record (quote IDs containing commas)',
     )
     args = parser.parse_args()
     try:
-        pairs = [tuple(p.split(',')) for p in args.pair]
-        print(report(load(args.folder), pairs, summarize=True), end='')
+        print(report(load(args.folder), args.pair, summarize=True), end='')
     except (OSError, ValueError) as exc:
         parser.exit(2, f'Canopy: {exc}\n')
 

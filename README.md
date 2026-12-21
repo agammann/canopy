@@ -19,6 +19,8 @@ Canopy searches slots in shift and role order and tries eligible people alphabet
 
 Look for **! Vulnerable role** where a slot has at most one eligible person. Each training option lists the resulting coverage for the baseline and each absence. Open or print the plain-text report from an editor. Use `--pair` once per distinct pair for additional two-person scenarios. The order of the two people does not change the scenario.
 
+Each `--pair` takes one CSV record with two exact IDs. For `Ada, A` and `Bo`, use `--pair '"Ada, A",Bo'` in a POSIX shell. The outer single quotes preserve the CSV quotes. Double any embedded double quotes inside a quoted field. In the local interface, enter each ID directly without CSV quoting.
+
 ## CSV format
 
 Supply a folder containing UTF-8 CSV files with exactly these headers:
@@ -46,7 +48,7 @@ Run `python ui.py` to open the local interface. If the browser does not open, us
 
 1. Select **Load example data** or choose the four CSV files.
 2. Enter both exact person IDs for a two-person scenario or leave both fields blank. The interface supports one pair. Use the CLI for several.
-3. Select **Analyze coverage** and inspect the assumptions, eligible people and coverage results. Run the analysis again after changing the files or pair.
+3. Select **Analyze coverage** and inspect the assumptions, eligible people and coverage results. Run the analysis again after changing the files or pair. If you edit a selected file, choose it under a new name or reload the page and select the files again. Browsers may ignore a repeated selection.
 4. Use **Download report** for plain text or **Print report** in the browser.
 
 The server binds to a random loopback port and processes inputs in memory. Manage downloaded and printed copies separately. Local uploads must finish within two seconds. Retry if the interface is busy. An overloaded connection may close. Keep the interface on loopback and use small, trusted local datasets.
