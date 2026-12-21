@@ -13,7 +13,9 @@ python canopy.py examples --pair Ada,Bo > report.txt
 python -m unittest discover -s tests -v
 ```
 
-The CLI starts with the shift and role left uncovered most often and the scenario with the fewest covered slots. Counts use the displayed assignments before training, including the baseline. Canopy searches slots in shift and role order and tries eligible people alphabetically. It keeps the first assignment with maximum coverage. Another assignment can cover just as many slots while leaving a different role open. Ties show up to two entries in report order and count any others. In the example, Supervisor and Food are both uncovered when Ada is away alone or with Bo.
+When training options are supplied, the CLI starts with the top option. In this example, training Cy adds three covered slots across five scenarios. The summary shows which slots were left open most often and which scenarios had the fewest covered slots. These counts use the displayed assignments before training, including the baseline.
+
+Canopy searches slots in shift and role order and tries eligible people alphabetically. It keeps the first assignment with maximum coverage. Another assignment can cover just as many slots while leaving a different role open. Ties show up to two entries in report order and count any others. In the example, Supervisor and Food are both uncovered when Ada is away alone or with Bo.
 
 Look for **! Vulnerable role** where a slot has at most one eligible person. Each training option lists the resulting coverage for the baseline and each absence. Open or print the plain-text report from an editor. Use `--pair` once per distinct pair for additional two-person scenarios. The order of the two people does not change the scenario.
 
@@ -32,7 +34,7 @@ Use consistent identifiers and CSV quoting. One person covers at most one role p
 
 Canopy assumes complete availability and qualification data. Its model excludes fatigue, preferences, travel, role priorities, training costs, supervision ratios and fairness. Use the evidence for hypothetical coverage planning and verify staffing and safety requirements independently. No coordinator co-design has been performed.
 
-Exhaustive search supports small cases with up to 18 slots, 100 people, 500 rows per CSV, 256 characters per field and 500 total scenario solves including training. The JSON-encoded report is limited to 1,000,000 bytes. Exceeding a limit stops the analysis with an error. Reduce field lengths, roles, people or training options and try again. Protect any reports containing personal information.
+Exhaustive search supports small cases with up to 18 slots, 100 people, 500 rows per CSV, 256 characters per field and 500 total scenario solves including training. The search stops after 100,000 visits per solve or 500,000 across the report, so complex rosters can reach a limit even with fewer slots. The JSON-encoded report is limited to 1,000,000 bytes. Exceeding a limit stops the analysis with an error. Reduce field lengths, roles, people or training options and try again. Protect any reports containing personal information.
 
 [VolunteerShiftAI](https://github.com/HeroicSwan/volunteershift-ai) provides nonprofit scheduling with cost and fairness constraints. [Better Impact](https://www.betterimpact.com/volunteer-management-software) provides broader volunteer management, scheduling and training. Canopy explores counterfactual coverage and proposed training under explicit assumptions. This is not a uniqueness claim; demand remains unvalidated.
 
