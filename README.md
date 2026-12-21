@@ -4,6 +4,8 @@ Canopy compares how absences and proposed training affect coverage for a small v
 
 **What happens if Ada calls out?** She’s the only supervisor on the [fictional morning shift](examples/roster.csv). Without her, neither role can be filled. [Training Cy as a supervisor](examples/training.csv) brings coverage back to **2 of 2 roles**.
 
+**[Try covering Ada’s shift](https://project-demos.alx21.chatgpt.site/canopy/)** · [Demo source](https://github.com/agammann/canopy/blob/main/docs/try-it.html)
+
 Canopy requires Python 3.10 or newer and uses only the standard library. Run these commands from this directory.
 
 ```sh
@@ -46,6 +48,3 @@ Run `python ui.py` to open the local interface. If the browser does not open, us
 4. Use **Download report** for plain text or **Print report** in the browser.
 
 The server binds to a random loopback port and processes inputs in memory. Manage downloaded and printed copies separately. Local uploads must finish within two seconds. Retry if the interface is busy. An overloaded connection may close. Keep the interface on loopback and use small, trusted local datasets.
-
-
-**[Try covering Ada’s shift](https://project-demos.alx21.chatgpt.site/canopy/)** · [Demo source](https://github.com/agammann/canopy/blob/main/docs/try-it.html)
