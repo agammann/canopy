@@ -102,6 +102,7 @@ footer p { max-width: 72ch }
   .row svg { width: 32px }
   .role strong { font-size: 15px }
 }
+.practice{margin:24px 0;padding:20px;border:1px solid #9bb6a8;border-radius:12px}.practice table{width:100%;border-collapse:collapse}.practice th,.practice td{padding:8px 3px;text-align:center}.practice p{margin:8px 0}
 </style>
 </head>
 <body>
@@ -194,6 +195,10 @@ footer p { max-width: 72ch }
   <footer><p>One possible plan, calculated locally. Each volunteer can fill one role. A coordinator must verify qualifications and supervision.</p>
     <a href="https://github.com/agammann/canopy/tree/3e05e97a3696d97bf3f8e47703be3979f06f7170/examples">Example CSVs</a>
   </footer>
+<section class="practice"><h2>Afternoon shift · edit qualifications</h2>
+<p>Assign at most one role per present volunteer. Food requires a supervisor.</p>
+<table><thead><tr><th>Volunteer</th><th>Available</th><th>Supervisor</th><th>Food</th></tr></thead><tbody id="afternoon-roster"></tbody></table>
+<strong id="afternoon-count" role="status"></strong><p id="afternoon-plan"></p></section>
 </main>
 <script>
 const byId = id => document.getElementById(id);
@@ -246,6 +251,35 @@ byId('reset').onclick = () => {
   render();
 };
 render();
+
+const afternoon = [
+  ['Dee',true,true,true],['Em',false,true,false],['Fin',true,false,true]
+];
+const table = byId('afternoon-roster');
+afternoon.forEach((row,index)=>{
+  const tr=table.insertRow();tr.insertCell().textContent=row[0];
+  ['available','supervisor','food'].forEach((role,j)=>{
+    const input=document.createElement('input');input.type='checkbox';input.defaultChecked=row[j+1];input.checked=row[j+1];
+    input.setAttribute('aria-label',row[0]+' '+role);input.id='afternoon-'+index+'-'+j;
+    tr.insertCell().append(input);input.addEventListener('change',afternoonPlan);
+  });
+});
+function afternoonPlan() {
+  const roster=afternoon.map((row,i)=>[row[0],...Array.from({length:3},(_,j)=>byId('afternoon-'+i+'-'+j).checked)]);
+  const supervisors=roster.filter(r=>r[1]&&r[2]).map(r=>r[0]);
+  const cooks=roster.filter(r=>r[1]&&r[3]).map(r=>r[0]);
+  let best={count:0,supervisor:null,food:null};
+  for(const supervisor of [...supervisors,null]) for(const food of [...cooks,null]) {
+    if(food&&(!supervisor||supervisor===food))continue;
+    const count=Number(!!supervisor)+Number(!!food);
+    if(count>best.count)best={count,supervisor,food};
+  }
+  byId('afternoon-count').textContent=best.count+' of 2 roles covered';
+  byId('afternoon-plan').textContent='Supervisor: '+(best.supervisor||'Open')+' · Food: '+(best.food||'Open');
+}
+byId('reset').addEventListener('click',afternoonPlan);
+afternoonPlan();
+
 </script>
 <!--
 MIT License
