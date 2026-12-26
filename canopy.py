@@ -186,10 +186,15 @@ def _solve(data, absent, extra=None, budget=None):
         for s in slots
     ]
     role_index = {(s['shift'], s['role']): i for i, s in enumerate(slots)}
-    # A slot needs a candidate, and a person can work once per shift.
-    # Reaching either bound proves the first assignment at that score is optimal.
-    workers = {(s['shift'], p) for s, eligible in zip(slots, candidates) for p in eligible}
-    capacity = min(len(workers), sum(bool(eligible) for eligible in candidates))
+    # Spare workers on one shift cannot cover another shift's shortage.
+    workers = {}
+    nonempty_slots = {}
+    for slot, eligible in zip(slots, candidates):
+        if eligible:
+            shift = slot['shift']
+            workers.setdefault(shift, set()).update(eligible)
+            nonempty_slots[shift] = nonempty_slots.get(shift, 0) + 1
+    capacity = sum(min(len(workers[shift]), nonempty_slots[shift]) for shift in workers)
     best = None
     visits = 0
 
