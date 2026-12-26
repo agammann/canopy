@@ -15,6 +15,21 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(canopy.solve(self.data, ('Ada',), ('Cy', 'Supervisor'))[0][0], 2)
     def test_no_double_booking(self):
         self.assertEqual(canopy.solve(self.data, ('Ada', 'Bo'), ('Cy', 'Supervisor'))[0][0], 1)
+
+    def test_interchangeable_workers_with_an_unfillable_slot(self):
+        people = [f'P{i}' for i in range(8)]
+        doors = [f'Door {i}' for i in range(8)]
+        slots = [{'shift': 'S', 'role': role, 'requires': '-'} for role in doors + ['Lead']]
+        available = [{'shift': 'S', 'person': p} for p in people]
+        skills = [{'person': p, 'role': role} for p in people for role in doors]
+        data = slots, available, skills, []
+        for absent in ([], ['P7']):
+            with self.subTest(absent=absent):
+                # Keep the first optimum without enumerating all equivalent assignments.
+                result, _ = canopy.solve(data, absent, budget=[100])
+                present = [p for p in people if p not in absent]
+                self.assertEqual(result, (len(present), present + [None] * (9 - len(present))))
+
     def test_report_and_pair(self):
         text = canopy.report(self.data, [('Ada', 'Bo')])
         lead = text.split('Absent: nobody')[0]
