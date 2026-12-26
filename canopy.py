@@ -186,6 +186,10 @@ def _solve(data, absent, extra=None, budget=None):
         for s in slots
     ]
     role_index = {(s['shift'], s['role']): i for i, s in enumerate(slots)}
+    # A slot needs a candidate, and a person can work once per shift.
+    # Reaching either bound proves the first assignment at that score is optimal.
+    workers = {(s['shift'], p) for s, eligible in zip(slots, candidates) for p in eligible}
+    capacity = min(len(workers), sum(bool(eligible) for eligible in candidates))
     best = None
     visits = 0
 
@@ -215,7 +219,7 @@ def _solve(data, absent, extra=None, budget=None):
             if best is None or len(used) > best[0]:
                 best = (len(used), assignments)
             return
-        if best and len(used) + len(slots) - i <= best[0]:
+        if best and (best[0] == capacity or len(used) + len(slots) - i <= best[0]):
             return
         for person in candidates[i]:
             key = (slots[i]['shift'], person)
