@@ -30,6 +30,19 @@ class CoverageTests(unittest.TestCase):
                 present = [p for p in people if p not in absent]
                 self.assertEqual(result, (len(present), present + [None] * (9 - len(present))))
 
+    def test_coverage_bound_counts_workers_per_shift(self):
+        people = [f'P{i}' for i in range(9)]
+        doors = [f'Door {i}' for i in range(8)]
+        slots = [{'shift': 'A', 'role': role, 'requires': '-'} for role in doors]
+        slots += [{'shift': 'B', 'role': role, 'requires': '-'} for role in ('Food', 'Lead')]
+        available = [{'shift': 'A', 'person': p} for p in people]
+        available.append({'shift': 'B', 'person': 'Sam'})
+        skills = [{'person': p, 'role': role} for p in people for role in doors]
+        skills += [{'person': 'Sam', 'role': role} for role in ('Food', 'Lead')]
+
+        result, _ = canopy.solve((slots, available, skills, []), budget=[100])
+        self.assertEqual(result, (9, people[:8] + ['Sam', None]))
+
     def test_report_and_pair(self):
         text = canopy.report(self.data, [('Ada', 'Bo')])
         lead = text.split('Absent: nobody')[0]
